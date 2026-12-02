@@ -1,6 +1,6 @@
 # identixia_facesdk (Flutter)
 
-Flutter **bindings only** for **Identixia Face SDK 1.3.0-beta.5**.
+Flutter **bindings only** for **Identixia Face SDK 1.3.0-beta.6**.
 
 Natives are **not** vendored here. Update Face SDK by releasing `facesdk-android` / `facesdk-ios`; this repo stays a thin channel bridge.
 
@@ -8,7 +8,7 @@ Natives are **not** vendored here. Update Face SDK by releasing `facesdk-android
 | --- | --- |
 | Android engine | Maven `com.identixia:facesdk-bom:1.3.0` + `facesdk-engine` ([facesdk-android](https://github.com/identixia-IDV/facesdk-android)) |
 | iOS engine | SPM [facesdk-ios](https://github.com/identixia-IDV/facesdk-ios) `@ 1.3.0` → product `IdentixiaFaceEngine` |
-| This binder | `identixia_facesdk` **1.3.0-beta.5** |
+| This binder | `identixia_facesdk` **1.3.0-beta.6** |
 
 ## Install (app / demo)
 
@@ -17,7 +17,7 @@ dependencies:
   identixia_facesdk:
     git:
       url: https://github.com/identixia-IDV/facesdk-flutter.git
-      ref: v1.3.0-beta.5
+      ref: v1.3.0-beta.6
 ```
 
 ### Android credentials

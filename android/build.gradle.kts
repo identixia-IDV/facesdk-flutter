@@ -1,5 +1,5 @@
 group = "com.identixia.identixia_facesdk"
-version = "1.3.0-beta.5"
+version = "1.3.0-beta.6"
 
 rootProject.allprojects {
     repositories {
@@ -21,7 +21,6 @@ rootProject.allprojects {
 
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
