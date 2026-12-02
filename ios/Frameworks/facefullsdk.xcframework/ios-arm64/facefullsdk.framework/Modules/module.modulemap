@@ -1,0 +1,5 @@
+framework module facefullsdk {
+  umbrella header "FaceFullSDK.h"
+  export *
+  module * { export * }
+}

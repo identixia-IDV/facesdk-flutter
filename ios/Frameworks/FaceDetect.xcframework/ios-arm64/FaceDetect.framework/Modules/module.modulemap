@@ -1,0 +1,4 @@
+framework module FaceDetect {
+    umbrella header "FaceSDK.h"
+    export *
+}
