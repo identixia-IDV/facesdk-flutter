@@ -18,6 +18,6 @@ facesdk-android (Maven) and facesdk-ios (SPM) — this pod is the channel bridge
     'DEFINES_MODULE' => 'YES',
     'CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES' => 'YES',
   }
-  # IdentixiaFaceEngine is resolved via the plugin's pubspec `swift_package`
-  # (https://github.com/identixia-IDV/facesdk-ios.git @ 1.3.0).
+  # IdentixiaFaceEngine is resolved via ios/identixia_facesdk/Package.swift
+  # (facesdk-ios @ 1.3.0) when Flutter Swift Package Manager is enabled.
 end

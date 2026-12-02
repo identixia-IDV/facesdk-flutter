@@ -30,7 +30,9 @@ gpr.key=ghp_...   # read:packages
 
 ### iOS
 
-`pubspec.yaml` declares the `facesdk-ios` Swift package. Open `ios/Runner.xcworkspace` and build on a physical **arm64** device.
+Bindings live in this repo; the engine is **`facesdk-ios` @ 1.3.0** (`IdentixiaFaceEngine`) via `ios/identixia_facesdk/Package.swift` when Flutter **Swift Package Manager** is enabled (default on recent Flutter).
+
+Do **not** commit `ios/Frameworks/` or `ios/Vendor/`. Open `ios/Runner.xcworkspace` and build on a physical **arm64** device.
 
 ## API
 

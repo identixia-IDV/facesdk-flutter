@@ -9,10 +9,8 @@ android/local.properties
 *.iml
 .idea/
 .DS_Store
-# Keep vendored Face LX iOS natives in the published tag
-!ios/Frameworks/
-!ios/Vendor/
 ios/Frameworks/
 ios/Vendor/
+ios/Scripts/fetch_facesdk_ios.sh
 **/node_modules/
 *.xcframework/
