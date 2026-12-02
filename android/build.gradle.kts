@@ -1,18 +1,7 @@
 group = "com.identixia.identixia_facesdk"
-version = "1.3.0-beta.4"
+version = "1.3.0-beta.5"
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:8.5.2")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21")
-    }
-}
-
-allprojects {
+rootProject.allprojects {
     repositories {
         google()
         mavenCentral()
@@ -30,12 +19,14 @@ allprojects {
     }
 }
 
-apply(plugin = "com.android.library")
-apply(plugin = "org.jetbrains.kotlin.android")
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
 
 android {
     namespace = "com.identixia.identixia_facesdk"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         minSdk = 24
@@ -46,12 +37,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     sourceSets {
         getByName("main").java.srcDirs("src/main/kotlin")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
