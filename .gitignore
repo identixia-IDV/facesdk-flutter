@@ -12,3 +12,7 @@ android/local.properties
 # Keep vendored Face LX iOS natives in the published tag
 !ios/Frameworks/
 !ios/Vendor/
+ios/Frameworks/
+ios/Vendor/
+**/node_modules/
+*.xcframework/

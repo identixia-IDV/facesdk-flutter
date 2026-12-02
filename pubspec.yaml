@@ -1,6 +1,6 @@
 name: identixia_facesdk
-description: Identixia Face LX 1.3.0-beta.2 — Flutter bindings for on-device face SDK (com.identixia.facesdk.engine).
-version: 1.3.0-beta.2
+description: Identixia Face LX 1.3.0-beta.3 — Flutter bindings for on-device face SDK (com.identixia.facesdk.engine).
+version: 1.3.0-beta.3
 homepage: https://identixia.com
 repository: https://github.com/identixia-IDV/facesdk-flutter
 
@@ -26,3 +26,6 @@ flutter:
         pluginClass: IdentixiaFaceSdkPlugin
       ios:
         pluginClass: IdentixiaFaceSdkPlugin
+        swift_package:
+          url: https://github.com/identixia-IDV/facesdk-ios.git
+          version: 1.3.0
