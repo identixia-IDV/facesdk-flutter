@@ -6,7 +6,7 @@ import 'models.dart';
 
 const MethodChannel _channel = MethodChannel('IdentixiaFaceSdk');
 
-/// Flutter API for Identixia Face LX 1.3.0 (`com.identixia.facesdk.engine`).
+/// Flutter API for Identixia Face SDK 1.3.0 (`com.identixia.facesdk.engine`).
 class IdentixiaFaceSdk {
   IdentixiaFaceSdk._();
 

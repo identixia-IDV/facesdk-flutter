@@ -1,13 +1,13 @@
 Pod::Spec.new do |s|
   s.name             = 'identixia_facesdk'
-  s.version          = '1.3.0-beta.3'
-  s.summary          = 'Identixia Face LX Flutter plugin (bindings only)'
+  s.version          = '1.3.0-beta.4'
+  s.summary          = 'Identixia Face SDK Flutter plugin (bindings only)'
   s.description      = <<-DESC
 Flutter bindings for Identixia Face SDK. Natives come from published
 facesdk-android (Maven) and facesdk-ios (SPM) — this pod is the channel bridge only.
                        DESC
   s.homepage         = 'https://github.com/identixia-IDV/facesdk-flutter'
-  s.license          = { :type => 'MIT', :file => '../LICENSE' }
+  s.license      = { :type => "Proprietary" }
   s.author           = { 'Identixia' => 'contact@identixia.com' }
   s.source           = { :git => 'https://github.com/identixia-IDV/facesdk-flutter.git', :tag => "v#{s.version}" }
   s.source_files     = 'identixia_facesdk/Sources/identixia_facesdk/**/*'

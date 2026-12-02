@@ -1,5 +1,5 @@
 group = "com.identixia.identixia_facesdk"
-version = "1.3.0-beta.3"
+version = "1.3.0-beta.4"
 
 buildscript {
     repositories {

@@ -3,7 +3,7 @@ import Foundation
 import IdentixiaFaceEngine
 import UIKit
 
-/// Flutter channel `IdentixiaFaceSdk` → Face LX 1.3.0 (`IdentixiaFaceEngine`).
+/// Flutter channel `IdentixiaFaceSdk` → Face SDK 1.3.0 (`IdentixiaFaceEngine`).
 public final class IdentixiaFaceSdkPlugin: NSObject, FlutterPlugin {
   private let queue = DispatchQueue(label: "com.identixia.facesdk.flutter.bridge", qos: .userInitiated)
   private var activeSessions: [String: ActiveLivenessSession] = [:]
