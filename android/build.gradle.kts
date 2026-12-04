@@ -1,5 +1,5 @@
 group = "com.identixia.identixia_facesdk"
-version = "1.3.0-beta.7"
+version = "1.3.0-beta.8"
 
 rootProject.allprojects {
     repositories {

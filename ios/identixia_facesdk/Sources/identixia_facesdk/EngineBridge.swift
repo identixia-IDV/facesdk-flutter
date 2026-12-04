@@ -112,7 +112,7 @@ enum EngineBridge {
   static func liveness(_ r: LivenessResult) -> [String: Any] {
     [
       "decision": String(describing: r.decision),
-      "live": r.live,
+      "live": r.isLive,
       "score": r.score,
       "appliedThreshold": Double(r.appliedThreshold),
       "policyId": r.policyId,
@@ -202,15 +202,6 @@ enum EngineBridge {
   }
 
   private static func reportJson(_ report: CallReport) -> String {
-    (try? String(data: JSONEncoder().encode(CallReportCodable(report)), encoding: .utf8)) ?? report.headline
-  }
-}
-
-private struct CallReportCodable: Encodable {
-  let name: String
-  let headline: String
-  init(_ r: CallReport) {
-    name = r.name
-    headline = r.headline
+    report.toJSON()
   }
 }
