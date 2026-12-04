@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'identixia_facesdk'
-  s.version          = '1.3.0-beta.8'
+  s.version          = '1.3.0-beta.9'
   s.summary          = 'Identixia Face SDK Flutter plugin (bindings only)'
   s.description      = <<-DESC
 Flutter bindings for Identixia Face SDK. Natives come from published
