@@ -167,3 +167,72 @@ class FaceObservation {
     );
   }
 }
+
+/// How a ready-made native UI flow ended.
+///
+/// Cancellation is an outcome, not a failure: a user who backs out has not hit an error.
+enum FaceFlowStatus { success, cancelled, failure }
+
+/// The result of a flow presented by the SDK's own native UI
+/// (`startCaptureFlow`, `startLivenessFlow`, `startActiveLivenessFlow`,
+/// `startVerificationFlow`).
+///
+/// [value] carries the same shapes the engine calls already return, so
+/// `checkLiveness` and `startLivenessFlow` can share one parser.
+class FaceFlowResult {
+  const FaceFlowResult({
+    required this.status,
+    this.value = const {},
+    this.error = '',
+    this.message = '',
+  });
+
+  final FaceFlowStatus status;
+  final Map<String, dynamic> value;
+  final String error;
+  final String message;
+
+  bool get isSuccess => status == FaceFlowStatus.success;
+  bool get isCancelled => status == FaceFlowStatus.cancelled;
+  bool get isFailure => status == FaceFlowStatus.failure;
+
+  /// Capture flow: JPEG bytes of the frame, base64 encoded.
+  String? get imageBase64 => value['imageBase64'] as String?;
+
+  /// Capture flow: the face found in the frame, when detection succeeded.
+  FaceObservation? get face {
+    final raw = value['face'];
+    return raw is Map ? FaceObservation.fromJson(Map<String, dynamic>.from(raw)) : null;
+  }
+
+  /// Passive liveness flow.
+  bool? get live => value['live'] as bool?;
+
+  /// Passive liveness flow: 0..1, or null when the engine returned no score.
+  double? get score => (value['score'] as num?)?.toDouble();
+
+  /// Verification flow.
+  bool? get matched => value['matched'] as bool?;
+
+  /// Verification flow: 0..1 similarity.
+  double? get similarity => (value['similarityScore'] as num?)?.toDouble();
+
+  /// Active liveness flow.
+  bool? get passed => value['passed'] as bool?;
+
+  factory FaceFlowResult.fromJson(Map<String, dynamic> j) {
+    final raw = (j['status'] ?? '').toString();
+    final status = switch (raw) {
+      'success' => FaceFlowStatus.success,
+      'failure' => FaceFlowStatus.failure,
+      _ => FaceFlowStatus.cancelled,
+    };
+    final value = j['value'];
+    return FaceFlowResult(
+      status: status,
+      value: value is Map ? Map<String, dynamic>.from(value) : const {},
+      error: (j['error'] ?? '').toString(),
+      message: (j['message'] ?? '').toString(),
+    );
+  }
+}

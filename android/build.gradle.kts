@@ -1,5 +1,5 @@
 group = "com.identixia.identixia_facesdk"
-version = "1.3.0-beta.6"
+version = "1.3.0-beta.7"
 
 rootProject.allprojects {
     repositories {
@@ -50,5 +50,8 @@ kotlin {
 dependencies {
     implementation(platform("com.identixia:facesdk-bom:1.3.0"))
     implementation("com.identixia:facesdk-engine")
+    // Ready-made Compose flows: the binder launches FaceFlowActivity so a Flutter
+    // app shows the same capture / liveness UI as the native sample.
+    implementation("com.identixia:facesdk-ui")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }

@@ -143,6 +143,76 @@ class IdentixiaFaceSdk {
     }));
   }
 
+  // Ready-made native UI flows ---------------------------------------------
+  //
+  // These present the SDK's own Compose / SwiftUI screens, so a Flutter app shows
+  // exactly the UI the native samples show. The engine calls above stay available
+  // for apps that draw their own camera UI.
+
+  /// Capture one face with the SDK's capture screen (shutter gated on a single face).
+  static Future<FaceFlowResult> startCaptureFlow({
+    String lens = 'front',
+    String? guidance,
+  }) async {
+    return _flow('startCaptureFlow', {
+      'lens': lens,
+      if (guidance != null) 'guidance': guidance,
+    });
+  }
+
+  /// Capture a face and score passive liveness with the SDK's liveness screen.
+  static Future<FaceFlowResult> startLivenessFlow({
+    String lens = 'front',
+    double? livenessThreshold,
+  }) async {
+    return _flow('startLivenessFlow', {
+      'lens': lens,
+      if (livenessThreshold != null) 'livenessThreshold': livenessThreshold,
+    });
+  }
+
+  /// Run a challenge-response session with the SDK's active liveness screen.
+  static Future<FaceFlowResult> startActiveLivenessFlow({
+    String lens = 'front',
+    double? livenessThreshold,
+    int? challengeCount,
+    bool? randomize,
+    bool autoRestart = false,
+  }) async {
+    return _flow('startActiveLivenessFlow', {
+      'lens': lens,
+      'autoRestart': autoRestart,
+      if (livenessThreshold != null) 'livenessThreshold': livenessThreshold,
+      if (challengeCount != null) 'challengeCount': challengeCount,
+      if (randomize != null) 'randomize': randomize,
+    });
+  }
+
+  /// Capture a face and verify it against [referenceTemplateB64].
+  ///
+  /// With [requireLiveness] on, a probe that fails liveness never reaches the
+  /// comparison — a presentation attack that matches is still an attack.
+  static Future<FaceFlowResult> startVerificationFlow({
+    required String referenceTemplateB64,
+    String lens = 'front',
+    bool requireLiveness = true,
+    double? matchThreshold,
+    double? livenessThreshold,
+  }) async {
+    return _flow('startVerificationFlow', {
+      'referenceTemplate': referenceTemplateB64,
+      'lens': lens,
+      'requireLiveness': requireLiveness,
+      if (matchThreshold != null) 'matchThreshold': matchThreshold,
+      if (livenessThreshold != null) 'livenessThreshold': livenessThreshold,
+    });
+  }
+
+  static Future<FaceFlowResult> _flow(String method, Map<String, dynamic> args) async {
+    final raw = await _channel.invokeMethod<Object?>(method, args);
+    return FaceFlowResult.fromJson(_map(raw));
+  }
+
   // Active liveness --------------------------------------------------------
 
   static Future<String> activeLivenessStart({Map<String, dynamic>? policy}) async {

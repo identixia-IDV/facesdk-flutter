@@ -20,6 +20,8 @@ let package = Package(
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "IdentixiaFaceEngine", package: "facesdk-ios"),
+                // Ready-made SwiftUI flows, presented by FaceFlowPresenter.
+                .product(name: "IdentixiaFaceUI", package: "facesdk-ios"),
             ],
             path: "Sources/identixia_facesdk"
         ),

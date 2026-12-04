@@ -1,6 +1,7 @@
 import Flutter
 import Foundation
 import IdentixiaFaceEngine
+import IdentixiaFaceUI
 import UIKit
 
 /// Flutter channel `IdentixiaFaceSdk` → Face SDK 1.3.0 (`IdentixiaFaceEngine`).
@@ -16,7 +17,20 @@ public final class IdentixiaFaceSdkPlugin: NSObject, FlutterPlugin {
   registrar.addMethodCallDelegate(instance, channel: channel)
   }
 
+  /// Handled by presenting the SDK's own SwiftUI flow, not on the engine queue.
+  private static let flowMethods: Set<String> = [
+    "startCaptureFlow",
+    "startLivenessFlow",
+    "startActiveLivenessFlow",
+    "startVerificationFlow",
+  ]
+
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    // A ready-made UI flow is presented on the main actor and reports back later.
+    if Self.flowMethods.contains(call.method) {
+      Task { @MainActor in self.startFlow(call, result) }
+      return
+    }
     queue.async {
       do {
         switch call.method {
@@ -267,6 +281,60 @@ public final class IdentixiaFaceSdkPlugin: NSObject, FlutterPlugin {
     case .failure(let e): throw e
     case .none: throw FaceSdkError(.internalError, "Engine call failed")
     }
+  }
+
+  // ---- ready-made native UI flows ---------------------------------------
+
+  /// Present one of the SDK's ready-made flows. The SwiftUI screen lives in
+  /// IdentixiaFaceUI, so Flutter shows exactly what the native sample shows.
+  @MainActor
+  private func startFlow(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    let flow: String
+    switch call.method {
+    case "startLivenessFlow": flow = FaceFlowPresenter.liveness
+    case "startActiveLivenessFlow": flow = FaceFlowPresenter.activeLiveness
+    case "startVerificationFlow": flow = FaceFlowPresenter.verification
+    default: flow = FaceFlowPresenter.capture
+    }
+
+    FaceFlowPresenter.present(
+      flow: flow,
+      argsJSON: Self.encodeArgs(call.arguments as? [String: Any])
+    ) { json in
+      result(Self.inlineCapturedImage(json))
+    }
+  }
+
+  private static func encodeArgs(_ args: [String: Any]?) -> String? {
+    guard
+      let args,
+      let data = try? JSONSerialization.data(withJSONObject: args),
+      let json = String(data: data, encoding: .utf8)
+    else { return nil }
+    return json
+  }
+
+  /// The capture flow hands back a file path so a full-resolution frame never crosses the
+  /// bridge as a string. Dart wants bytes, so swap it for base64 here and drop the file.
+  private static func inlineCapturedImage(_ json: String) -> String {
+    guard
+      let data = json.data(using: .utf8),
+      var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      var value = object["value"] as? [String: Any],
+      let path = value["imagePath"] as? String,
+      let bytes = FileManager.default.contents(atPath: path)
+    else { return json }
+
+    value["imageBase64"] = bytes.base64EncodedString()
+    value.removeValue(forKey: "imagePath")
+    try? FileManager.default.removeItem(atPath: path)
+    object["value"] = value
+
+    guard
+      let out = try? JSONSerialization.data(withJSONObject: object),
+      let encoded = String(data: out, encoding: .utf8)
+    else { return json }
+    return encoded
   }
 
   private func reply(_ result: @escaping FlutterResult, _ value: Any?) {

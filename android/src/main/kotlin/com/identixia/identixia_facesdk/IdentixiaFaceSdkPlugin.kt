@@ -1,12 +1,19 @@
 package com.identixia.identixia_facesdk
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import com.identixia.facesdk.engine.*
+import com.identixia.facesdk.ui.flows.FaceFlowActivity
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.PluginRegistry
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,10 +24,27 @@ import java.util.concurrent.Executors
 /** Flutter bindings for Identixia Face SDK 1.3.0 (`com.identixia.facesdk.engine`). */
 class IdentixiaFaceSdkPlugin :
     FlutterPlugin,
-    MethodChannel.MethodCallHandler {
+    MethodChannel.MethodCallHandler,
+    ActivityAware,
+    PluginRegistry.ActivityResultListener {
+
+    private companion object {
+        const val FLOW_REQUEST = 0x1DEA
+
+        /** Handled on the UI thread via an activity result, not the engine executor. */
+        val FLOW_METHODS = setOf(
+            "startCaptureFlow",
+            "startLivenessFlow",
+            "startActiveLivenessFlow",
+            "startVerificationFlow",
+        )
+    }
 
     private lateinit var channel: MethodChannel
     private var appContext: Context? = null
+    private var activity: Activity? = null
+    private var activityBinding: ActivityPluginBinding? = null
+    private var pendingFlowResult: MethodChannel.Result? = null
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -50,6 +74,12 @@ class IdentixiaFaceSdkPlugin :
         val ctx = appContext
         if (ctx == null) {
             result.error("E_CONTEXT", "Plugin not attached", null)
+            return
+        }
+        // A ready-made UI flow is an activity: it must start on the UI thread and its
+        // outcome arrives later in onActivityResult, so it never touches the executor.
+        if (call.method in FLOW_METHODS) {
+            startFlow(call, result)
             return
         }
         executor.execute {
@@ -345,6 +375,103 @@ class IdentixiaFaceSdkPlugin :
             val faces = runBlocking { FaceDetector.detect(image, options) }
             return faces.map(EngineJson::observation)
         }
+    }
+
+    // ---- ready-made native UI flows ---------------------------------------
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activityBinding = binding
+        activity = binding.activity
+        binding.addActivityResultListener(this)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = detachActivity()
+
+    override fun onDetachedFromActivity() = detachActivity()
+
+    private fun detachActivity() {
+        activityBinding?.removeActivityResultListener(this)
+        activityBinding = null
+        activity = null
+    }
+
+    /**
+     * Launch one of the SDK's ready-made flows. The Compose UI lives in facesdk-ui, so
+     * Flutter shows exactly the screen the native sample shows.
+     */
+    private fun startFlow(call: MethodCall, result: MethodChannel.Result) {
+        val host = activity
+        if (host == null) {
+            result.error("E_NO_ACTIVITY", "A native UI flow needs a foreground activity", null)
+            return
+        }
+        if (pendingFlowResult != null) {
+            result.error("E_FLOW_BUSY", "Another flow is already running", null)
+            return
+        }
+
+        val flow = when (call.method) {
+            "startLivenessFlow" -> FaceFlowActivity.FLOW_LIVENESS
+            "startActiveLivenessFlow" -> FaceFlowActivity.FLOW_ACTIVE_LIVENESS
+            "startVerificationFlow" -> FaceFlowActivity.FLOW_VERIFICATION
+            else -> FaceFlowActivity.FLOW_CAPTURE
+        }
+
+        pendingFlowResult = result
+        mainHandler.post {
+            runCatching {
+                host.startActivityForResult(
+                    FaceFlowActivity.intent(host, flow, flowArgs(call)),
+                    FLOW_REQUEST,
+                )
+            }.onFailure {
+                pendingFlowResult = null
+                result.error("E_FLOW", it.message ?: "Could not start the flow", null)
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        if (requestCode != FLOW_REQUEST) return false
+        val pending = pendingFlowResult ?: return true
+        pendingFlowResult = null
+
+        val raw = data?.getStringExtra(FaceFlowActivity.EXTRA_OUTCOME)
+        val payload = if (raw.isNullOrBlank()) {
+            JSONObject().put("status", "cancelled").toString()
+        } else {
+            runCatching { inlineCapturedImage(raw) }.getOrDefault(raw)
+        }
+        success(pending, payload)
+        return true
+    }
+
+    private fun flowArgs(call: MethodCall): String {
+        val obj = JSONObject()
+        (call.arguments as? Map<*, *>)?.forEach { (key, value) ->
+            if (key != null && value != null) obj.put(key.toString(), value)
+        }
+        return obj.toString()
+    }
+
+    /**
+     * The capture flow hands back a file path so a full-resolution frame never crosses a
+     * Binder transaction. Dart wants bytes, so swap it for base64 here and drop the file.
+     */
+    private fun inlineCapturedImage(outcomeJson: String): String {
+        val obj = JSONObject(outcomeJson)
+        val value = obj.optJSONObject("value") ?: return outcomeJson
+        val path = value.optString("imagePath", "")
+        if (path.isBlank()) return outcomeJson
+        val file = File(path)
+        if (!file.exists()) return outcomeJson
+        value.put("imageBase64", Base64.encodeToString(file.readBytes(), Base64.NO_WRAP))
+        value.remove("imagePath")
+        file.delete()
+        return obj.put("value", value).toString()
     }
 
     private fun success(result: MethodChannel.Result, value: Any?) {
